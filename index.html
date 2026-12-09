@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GTA III: The Definitive Edition | Staunton Island GPS Navigator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- GTA III: The Definitive Edition Pause Menu Header -->
+  <header class="gta-topbar">
+    <div class="topbar-inner">
+      <div class="gta-logo" aria-label="Grand Theft Auto III The Definitive Edition">
+        <div class="gta-logo-title">
+          <span class="gta-main">GRAND THEFT AUTO</span>
+          <span class="gta-num">III</span>
+        </div>
+        <div class="gta-logo-sub">THE DEFINITIVE EDITION &bull; STAUNTON ISLAND GPS</div>
+      </div>
+
+      <nav class="gta-tabs" role="tablist" aria-label="Menu Pause GTA III">
+        <button
+          type="button"
+          id="tab-simulasi"
+          class="gta-tab is-active"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panel-simulasi"
+        >
+          MAP
+        </button>
+        <button
+          type="button"
+          id="tab-algoritma"
+          class="gta-tab"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-algoritma"
+        >
+          BRIEF &amp; GRAPH
+        </button>
+      </nav>
+
+      <div class="hud-readout" aria-label="Status GPS aktif">
+        <div class="hud-metric">
+          <span class="hud-label">WAYPOINT</span>
+          <span class="hud-value" id="hud-wp-count">0</span>
+        </div>
+        <div class="hud-metric">
+          <span class="hud-label">JARAK AKTIF</span>
+          <span class="hud-value hud-gold" id="hud-distance">0 m</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="gta-stage">
+    <!-- TAB 1: PAUSE MAP SCREEN (3-Column GTA III Definitive Layout) -->
+    <section id="panel-simulasi" class="pause-map-layout" aria-labelledby="tab-simulasi">
+      <!-- Kolom Kiri: Waypoint & Menu Kontrol -->
+      <aside class="gta-panel panel-left" aria-label="Kontrol waypoint dan navigasi">
+        <div class="panel-header">
+          <h1>WAYPOINT MISI</h1>
+          <button type="button" id="btn-preset" class="gta-mini-btn">CONTOH MISI</button>
+        </div>
+
+        <p class="gta-desc">
+          Klik peta Staunton Island untuk menaruh 1 titik awal dan minimal 2 tujuan. Klik ulang titik untuk menghapusnya.
+        </p>
+
+        <div class="quick-select-row">
+          <label class="sr-only" for="node-select">Pilih lokasi Staunton Island</label>
+          <select id="node-select" class="gta-select">
+            <option value="">Tambah lokasi dari daftar...</option>
+          </select>
+          <button type="button" id="btn-add-node" class="gta-mini-btn">TAMBAH</button>
+        </div>
+
+        <div class="waypoint-list" id="waypoint-list" aria-live="polite"></div>
+
+        <div class="menu-divider"></div>
+
+        <div class="panel-header">
+          <h2>MODE NAVIGASI</h2>
+        </div>
+
+        <div class="gta-menu-actions">
+          <button type="button" id="btn-run-seq" class="gta-menu-btn btn-seq" disabled>
+            <span class="btn-title">SESUAI URUTAN</span>
+            <span class="btn-sub">Ikuti urutan klik + Dijkstra</span>
+          </button>
+          <button type="button" id="btn-run-greedy" class="gta-menu-btn btn-greedy" disabled>
+            <span class="btn-title">OTOMATIS (GREEDY)</span>
+            <span class="btn-sub">Selalu pilih tujuan terdekat</span>
+          </button>
+          <button type="button" id="btn-compare" class="gta-menu-btn btn-compare" disabled>
+            <span class="btn-title">BANDINGKAN KEDUANYA</span>
+            <span class="btn-sub">Tampilkan selisih &amp; 2 garis GPS</span>
+          </button>
+          <button type="button" id="btn-reset" class="gta-menu-btn btn-reset">
+            <span class="btn-title">ULANG / RESET</span>
+          </button>
+        </div>
+
+        <p class="status-note" id="validation-note" role="status"></p>
+      </aside>
+
+      <!-- Kolom Tengah: Peta Resmi Staunton Island (GTA III) -->
+      <div class="map-viewport-wrap">
+        <div class="map-hud-bar">
+          <div class="map-location-banner" id="map-hint" role="status" aria-live="polite">
+            KLIK PETA UNTUK MENENTUKAN TITIK AWAL (START WAYPOINT)
+          </div>
+
+          <div class="map-hud-controls">
+            <label class="graph-switch" for="toggle-weights">
+              <input type="checkbox" id="toggle-weights">
+              <span>BOBOT GRAPH</span>
+            </label>
+            <div class="zoom-group" role="group" aria-label="Kontrol zoom peta">
+              <button type="button" id="btn-zoom-in" class="zoom-btn" aria-label="Perbesar peta">+</button>
+              <button type="button" id="btn-zoom-out" class="zoom-btn" aria-label="Perkecil peta">-</button>
+              <button type="button" id="btn-zoom-fit" class="zoom-btn zoom-fit" aria-label="Reset posisi peta">FIT</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="radar-canvas" id="radar-canvas">
+          <!-- Kompas Utara khas Radar GTA III -->
+          <div class="gta-compass" aria-hidden="true">
+            <span class="compass-arrow"></span>
+            <span class="compass-letter">N</span>
+          </div>
+
+          <svg
+            id="staunton-map"
+            viewBox="80 140 1140 2140"
+            role="img"
+            aria-label="Peta resmi Staunton Island GTA III Liberty City dengan 16 lokasi dan 26 ruas jalan"
+          >
+            <!-- Peta Resmi Staunton Island -->
+            <image
+              href="assets/staunton-map.webp"
+              x="0"
+              y="0"
+              width="1300"
+              height="2424"
+              preserveAspectRatio="none"
+            />
+
+            <!-- Label Distrik Staunton Island -->
+            <g class="district-labels-layer" aria-hidden="true">
+              <text x="455" y="555" class="district-tag">ASPATRIA</text>
+              <text x="850" y="345" class="district-tag">ROCKFORD</text>
+              <text x="855" y="755" class="district-tag">FORT STAUNTON</text>
+              <text x="515" y="1025" class="district-tag">BELLEVILLE PARK</text>
+              <text x="1030" y="1295" class="district-tag">NEWPORT</text>
+              <text x="415" y="1720" class="district-tag">BEDFORD POINT</text>
+              <text x="795" y="1765" class="district-tag">TORRINGTON</text>
+            </g>
+
+            <!-- Lapisan Jaringan Graph (hanya muncul saat Bobot Graph aktif) -->
+            <g id="edges-layer" class="is-hidden"></g>
+            <g id="weights-layer" class="is-hidden"></g>
+
+            <!-- Lapisan Garis GPS Rute (Definitive Purple & Classic Amber) -->
+            <g id="route-sequential-layer"></g>
+            <g id="route-greedy-layer"></g>
+
+            <!-- Lapisan Blip / Pin Lokasi Staunton Island -->
+            <g id="nodes-layer"></g>
+          </svg>
+        </div>
+
+        <!-- Legenda Bawah Peta -->
+        <div class="radar-legend" aria-label="Legenda peta GTA III">
+          <span class="legend-chip"><span class="blip-dot blip-start" aria-hidden="true"></span>Start (S)</span>
+          <span class="legend-chip"><span class="blip-dot blip-target" aria-hidden="true"></span>Tujuan (1..N)</span>
+          <span class="legend-chip"><span class="line-swatch line-seq" aria-hidden="true"></span>Sesuai Urutan</span>
+          <span class="legend-chip"><span class="line-swatch line-greedy" aria-hidden="true"></span>Otomatis (Greedy GPS)</span>
+        </div>
+      </div>
+
+      <!-- Kolom Kanan: GPS Route Brief & Rincian Ruas -->
+      <aside class="gta-panel panel-right" aria-label="Hasil perhitungan rute GPS">
+        <div class="panel-header">
+          <h2>GPS ROUTE BRIEF</h2>
+          <span class="zone-stamp">CENTRAL ISLAND</span>
+        </div>
+
+        <div id="result-container" class="result-scroll">
+          <div class="empty-brief">
+            <p class="empty-title">BELUM ADA RUTE AKTIF</p>
+            <p class="empty-desc">
+              Pilih 1 titik awal dan minimal 2 titik tujuan di peta Staunton Island, lalu jalankan mode navigasi di panel kiri atau tekan "CONTOH MISI".
+            </p>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- TAB 2: BRIEF & GRAPH (Persiapan EAS & Demo Algoritma) -->
+    <section id="panel-algoritma" class="brief-layout is-hidden" aria-labelledby="tab-algoritma">
+      <div class="brief-top-grid">
+        <article class="gta-panel">
+          <div class="panel-header">
+            <h2>LOG KEPUTUSAN GREEDY &amp; DIJKSTRA</h2>
+            <span class="zone-stamp">LIVE TRACE</span>
+          </div>
+          <p class="gta-desc">
+            Menampilkan proses pemilihan tujuan terdekat langkah demi langkah dari rute Greedy yang sedang aktif.
+          </p>
+          <div id="algo-trace-container"></div>
+        </article>
+
+        <article class="gta-panel">
+          <div class="panel-header">
+            <h2>KONSEP SDAA PADA APLIKASI</h2>
+            <span class="zone-stamp">EC234303</span>
+          </div>
+          <dl class="brief-concepts">
+            <dt>1. GRAPH BERBOBOT (ADJACENCY LIST)</dt>
+            <dd>
+              Jalanan Staunton Island dimodelkan menjadi 16 simpul lokasi dan 26 ruas jalan dua arah berbobot jarak (meter) di <code>js/graphData.js</code>.
+            </dd>
+            <dt>2. ALGORITMA DIJKSTRA</dt>
+            <dd>
+              Menghitung jalur jalan terpendek antar 2 titik lokasi agar garis GPS selalu belok mengikuti aspal jalan Staunton Island.
+            </dd>
+            <dt>3. GREEDY ALGORITHM (NEAREST NEIGHBOR)</dt>
+            <dd>
+              Mengabaikan urutan klik pengguna: dari posisi kurir sekarang, selalu hitung jarak Dijkstra ke tujuan tersisa lalu pilih yang paling dekat terlebih dulu.
+            </dd>
+          </dl>
+        </article>
+      </div>
+
+      <article class="gta-panel">
+        <div class="panel-header">
+          <h2>ADJACENCY LIST STAUNTON ISLAND (16 SIMPUL, 26 RUAS)</h2>
+          <span class="zone-stamp">JS/GRAPHDATA.JS</span>
+        </div>
+        <div id="adjacency-table-wrap" class="table-wrap"></div>
+      </article>
+    </section>
+  </main>
+
+  <!-- GTA III: The Definitive Edition Bottom Control Bar -->
+  <footer class="gta-bottombar">
+    <div class="bottombar-inner">
+      <div class="key-hints">
+        <span><kbd>KLIK PETA</kbd> Pasang / Hapus Waypoint</span>
+        <span><kbd>G</kbd> Toggle Bobot Graph</span>
+        <span><kbd>R</kbd> Reset Waypoint</span>
+        <span><kbd>+</kbd> <kbd>-</kbd> Zoom Peta</span>
+      </div>
+      <div class="footer-credit">PROYEK 2 SDAA (EC234303) &bull; LIBERTY CITY</div>
+    </div>
+  </footer>
+
+  <script src="js/graphData.js"></script>
+  <script src="js/algorithms.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
