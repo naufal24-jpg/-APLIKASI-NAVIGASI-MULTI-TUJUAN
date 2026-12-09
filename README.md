@@ -1,4 +1,4 @@
-# GTA III: The Definitive Edition — Staunton Island GPS Navigator
+# GTA III — Staunton Island GPS Navigator
 
 Proyek 2 Mata Kuliah **Struktur Data dan Analisa Algoritma (EC234303)**.
 
